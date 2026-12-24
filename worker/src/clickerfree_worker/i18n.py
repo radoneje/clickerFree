@@ -4,6 +4,8 @@ import locale
 
 MESSAGES = {
     "ru": {
+        "quit": "Завершить ClickerFree",
+        "connection_failed": "Нет связи с сервером. Проверьте подключение и запустите программу снова.",
         "accessibility": "Чтобы переключать слайды, разрешите воркеру управление в настройках macOS → Конфиденциальность и безопасность → Универсальный доступ.",
         "already_running": "Воркер уже запущен. Второй экземпляр завершён.",
         "starting": "Запуск воркера ClickerFree {version}…",
@@ -20,6 +22,8 @@ MESSAGES = {
         "goodbye": "Воркер остановлен.",
     },
     "en": {
+        "quit": "Quit ClickerFree",
+        "connection_failed": "Cannot reach the server. Check your connection and restart the app.",
         "accessibility": "To switch slides, allow the worker in macOS Settings → Privacy & Security → Accessibility.",
         "already_running": "The worker is already running. The second instance exited.",
         "starting": "Starting ClickerFree worker {version}…",

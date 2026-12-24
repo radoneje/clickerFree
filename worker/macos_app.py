@@ -1,0 +1,78 @@
+"""Finder entry point. Keep Cocoa on the main thread and network I/O off it."""
+import threading
+from contextlib import redirect_stdout
+
+import AppKit as ui
+from PyObjCTools import AppHelper
+
+from clickerfree_worker.__main__ import main
+from clickerfree_worker.config import load_config
+from clickerfree_worker.i18n import detect_lang, t
+
+
+class StatusOutput:
+    def write(self, value):
+        if value.strip():
+            AppHelper.callAfter(show_status, value.strip())
+        return len(value)
+
+    def flush(self):
+        pass
+
+
+def show_status(message):
+    size = 23 if len(message) < 32 else 15
+    status.setFont_(ui.NSFont.systemFontOfSize_weight_(size, ui.NSFontWeightMedium))
+    status.setStringValue_(message)
+
+
+def run_worker():
+    lang = detect_lang(configured=load_config().lang)
+    with redirect_stdout(StatusOutput()):
+        try:
+            main()
+        except Exception:
+            print(t(lang, "connection_failed"))
+
+
+class Delegate(ui.NSObject):
+    def applicationShouldTerminateAfterLastWindowClosed_(self, app):
+        return True
+
+    def applicationDidFinishLaunching_(self, notification):
+        window.center()
+        window.makeKeyAndOrderFront_(None)
+        app.activateIgnoringOtherApps_(True)
+        threading.Thread(target=run_worker, daemon=True).start()
+
+
+if __name__ == "__main__":
+    app = ui.NSApplication.sharedApplication()
+    app.setActivationPolicy_(ui.NSApplicationActivationPolicyRegular)
+    delegate = Delegate.alloc().init()
+    app.setDelegate_(delegate)
+    window = ui.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
+        ((0, 0), (430, 218)),
+        ui.NSWindowStyleMaskTitled | ui.NSWindowStyleMaskClosable | ui.NSWindowStyleMaskMiniaturizable,
+        ui.NSBackingStoreBuffered, False,
+    )
+    window.setTitle_("ClickerFree")
+    window.setReleasedWhenClosed_(False)
+    window.setBackgroundColor_(ui.NSColor.colorWithSRGBRed_green_blue_alpha_(0.91, 0.98, 0.99, 1))
+    icon = ui.NSImageView.alloc().initWithFrame_(((179, 122), (72, 72)))
+    icon.setImage_(app.applicationIconImage())
+    icon.setImageScaling_(ui.NSImageScaleProportionallyUpOrDown)
+    window.contentView().addSubview_(icon)
+    status = ui.NSTextField.wrappingLabelWithString_("")
+    status.setFrame_(((20, 8), (390, 91)))
+    status.setAlignment_(ui.NSTextAlignmentCenter)
+    status.setSelectable_(True)
+    status.setTextColor_(ui.NSColor.colorWithSRGBRed_green_blue_alpha_(0.14, 0.25, 0.29, 1))
+    window.contentView().addSubview_(status)
+    menu = ui.NSMenu.alloc().init()
+    app_item = menu.addItemWithTitle_action_keyEquivalent_("ClickerFree", None, "")
+    commands = ui.NSMenu.alloc().init()
+    commands.addItemWithTitle_action_keyEquivalent_(t(detect_lang(), "quit"), "terminate:", "q")
+    app_item.setSubmenu_(commands)
+    app.setMainMenu_(menu)
+    AppHelper.runEventLoop()

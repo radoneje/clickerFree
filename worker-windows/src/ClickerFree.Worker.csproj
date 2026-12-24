@@ -7,7 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>clickerfree-worker</AssemblyName>
     <RootNamespace>ClickerFree.Worker</RootNamespace>
-    <Version>0.1.1</Version>
+    <ApplicationIcon>ClickerFree.ico</ApplicationIcon>
+    <Version>0.1.2</Version>
   </PropertyGroup>
 
   <ItemGroup>
