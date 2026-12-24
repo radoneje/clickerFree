@@ -14,9 +14,9 @@ public class MessagesTests
     [Fact]
     public void FormatsParameters()
     {
-        var args = new Dictionary<string, string> { ["code"] = "ABCD2345", ["url"] = "http://x" };
-        Assert.Contains("ABCD2345", Messages.T("ru", "pairing_code", args));
-        Assert.Contains("ABCD2345", Messages.T("en", "pairing_code", args));
+        var args = new Dictionary<string, string> { ["code"] = "ABCD2345" };
+        Assert.Equal("Код привязки: ABCD2345", Messages.T("ru", "pairing_code", args));
+        Assert.Equal("Pairing code: ABCD2345", Messages.T("en", "pairing_code", args));
     }
 
     [Fact]

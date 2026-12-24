@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net.Http.Json;
 using System.Text;
 using ClickerFree.Worker;
@@ -108,21 +107,10 @@ if (deviceId is null || credential is null)
         Console.WriteLine(Messages.T(lang, "credential_unavailable", new Dictionary<string, string> { ["error"] = err.Message }));
         return 1;
     }
-    var pairingUrl = $"{cfg.Server}/{lang}/pairing";
     Console.WriteLine(Messages.T(lang, "pairing_code", new Dictionary<string, string>
     {
         ["code"] = codeInfo.Code,
-        ["url"] = pairingUrl,
     }));
-    try
-    {
-        Process.Start(new ProcessStartInfo(pairingUrl) { UseShellExecute = true });
-    }
-    catch
-    {
-        // Headless-сессия: браузер не открывается, код остаётся в консоли.
-    }
-    Console.WriteLine(Messages.T(lang, "pairing_pending"));
     var deadline = DateTime.UtcNow.AddSeconds(300);
     while (DateTime.UtcNow < deadline)
     {

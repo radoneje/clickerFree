@@ -24,7 +24,7 @@ public sealed record PairingResult(
 
 public static class Service
 {
-    public const string AppVersion = "0.1.0";
+    public const string AppVersion = "0.1.1";
     // Должна совпадать с PROTOCOL_VERSION в packages/contracts.
     public const int ProtocolVersion = 1;
 

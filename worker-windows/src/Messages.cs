@@ -6,8 +6,7 @@ public static class Messages
     {
         ["already_running"] = "Воркер уже запущен. Второй экземпляр завершён.",
         ["starting"] = "Запуск воркера ClickerFree {version}…",
-        ["pairing_code"] = "Код привязки: {code}\nОткройте {url} и введите код в кабинете.",
-        ["pairing_pending"] = "Ожидание подтверждения привязки…",
+        ["pairing_code"] = "Код привязки: {code}",
         ["pairing_confirmed"] = "Компьютер привязан.",
         ["pairing_expired"] = "Код привязки истёк. Запустите воркер заново.",
         ["connected"] = "Подключено к серверу.",
@@ -23,8 +22,7 @@ public static class Messages
     {
         ["already_running"] = "The worker is already running. The second instance exited.",
         ["starting"] = "Starting ClickerFree worker {version}…",
-        ["pairing_code"] = "Pairing code: {code}\nOpen {url} and enter the code in your dashboard.",
-        ["pairing_pending"] = "Waiting for pairing confirmation…",
+        ["pairing_code"] = "Pairing code: {code}",
         ["pairing_confirmed"] = "Computer linked.",
         ["pairing_expired"] = "The pairing code expired. Restart the worker.",
         ["connected"] = "Connected to the server.",

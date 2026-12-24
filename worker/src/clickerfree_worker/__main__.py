@@ -6,7 +6,6 @@ import sys
 import time
 import urllib.request
 import uuid
-import webbrowser
 
 from . import __version__
 from .client import build_client
@@ -109,10 +108,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as err:  # noqa: BLE001
                 print(t(lang, "keyring_unavailable", error=err))
                 return 1
-            pairing_url = f"{cfg.server}/{lang}/pairing"
-            print(t(lang, "pairing_code", code=code_info["code"], url=pairing_url))
-            webbrowser.open(pairing_url)
-            print(t(lang, "pairing_pending"))
+            print(t(lang, "pairing_code", code=code_info["code"]), flush=True)
             deadline = time.time() + 300
             while time.time() < deadline:
                 result = fetch_result(cfg.server, cfg.install_id, secret)

@@ -6,8 +6,8 @@ def test_ru_and_en_have_identical_keys():
 
 
 def test_formatting_params():
-    assert "42" in i18n.t("ru", "pairing_code", code="42", url="http://x")
-    assert "42" in i18n.t("en", "pairing_code", code="42", url="http://x")
+    assert i18n.t("ru", "pairing_code", code="42") == "Код привязки: 42"
+    assert i18n.t("en", "pairing_code", code="42") == "Pairing code: 42"
 
 
 def test_detect_lang_priority(monkeypatch):

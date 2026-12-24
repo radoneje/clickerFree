@@ -1,6 +1,6 @@
 [project]
 name = "clickerfree-worker"
-version = "0.1.0"
+version = "0.1.1"
 description = "ClickerFree macOS worker: switches presentation slides via Quartz key events"
 requires-python = ">=3.11"
 dependencies = [
