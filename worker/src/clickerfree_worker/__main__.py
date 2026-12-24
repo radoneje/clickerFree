@@ -11,9 +11,9 @@ from . import __version__
 from .client import build_client
 from .config import config_dir, load_config, save_config
 from .i18n import detect_lang, t
-from .pairing import current_arch, current_os, fetch_result, request_code
+from .pairing import current_arch, current_os, is_linked, fetch_result, request_code
 from .release import suggest_update
-from .secrets import get_device_credentials, get_worker_secret, store_device_credentials
+from .secrets import saved_code, save_code, get_device_credentials, get_worker_secret, store_device_credentials
 from .single_instance import InstanceLock
 from .version import fetch_version, is_supported
 
@@ -42,6 +42,37 @@ def report_first_run(cfg) -> None:
             pass
     except Exception:  # noqa: BLE001 - аналитика не должна мешать запуску
         pass
+
+
+def resume_or_pair(cfg, secret, lang):
+    device_id, credential = get_device_credentials()
+    code = saved_code()
+    if device_id and credential and is_linked(cfg.server, cfg.install_id, device_id, credential):
+        # Older releases did not store the original pairing code.
+        return device_id, credential, t(lang, "same_code", code=code) if code else t(lang, "pairing_confirmed")
+
+    result = fetch_result(cfg.server, cfg.install_id, secret, code) if code else None
+    if not result or result["status"] == "expired":
+        key = "new_code" if code or device_id else "pairing_code"
+        code = request_code(cfg.server, cfg, secret)["code"]
+        save_code(code)
+        result = None
+    else:
+        key = "same_code"
+    if not result or result["status"] == "pending":
+        print(t(lang, key, code=code), flush=True)
+    deadline = time.monotonic() + 300
+    while time.monotonic() < deadline:
+        result = result or fetch_result(cfg.server, cfg.install_id, secret, code)
+        if result["status"] == "confirmed":
+            store_device_credentials(result["deviceId"], result["credential"])
+            return result["deviceId"], result["credential"], t(lang, "linked_code", code=code)
+        if result["status"] == "expired":
+            break
+        result = None
+        time.sleep(2)
+    print(t(lang, "pairing_expired"))
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -101,32 +132,15 @@ def main(argv: list[str] | None = None) -> int:
             suggest_update(info, lang)
         report_first_run(cfg)
 
-        device_id, credential = get_device_credentials()
-        if not credential or not device_id:
-            try:
-                code_info = request_code(cfg.server, cfg, secret)
-            except Exception as err:  # noqa: BLE001
-                print(t(lang, "keyring_unavailable", error=err))
-                return 1
-            print(t(lang, "pairing_code", code=code_info["code"]), flush=True)
-            deadline = time.time() + 300
-            while time.time() < deadline:
-                result = fetch_result(cfg.server, cfg.install_id, secret)
-                if result["status"] == "confirmed":
-                    device_id = result["deviceId"]
-                    credential = result["credential"]
-                    store_device_credentials(device_id, credential)
-                    print(t(lang, "pairing_confirmed"))
-                    break
-                if result["status"] == "expired":
-                    print(t(lang, "pairing_expired"))
-                    return 1
-                time.sleep(2)
-            else:
-                print(t(lang, "pairing_expired"))
-                return 1
-
-        sio, auth = build_client(device_id, credential, lang)
+        try:
+            linked = resume_or_pair(cfg, secret, lang)
+        except (OSError, ValueError, KeyError):
+            print(t(lang, "check_failed"))
+            return 1
+        if not linked:
+            return 1
+        device_id, credential, label = linked
+        sio, auth = build_client(device_id, credential, lang, label=label)
         sio.connect(
             cfg.api_server or cfg.server,
             namespaces=["/worker"],

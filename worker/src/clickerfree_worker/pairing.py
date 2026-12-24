@@ -47,10 +47,24 @@ def request_code(server: str, cfg: Config, secret: str) -> dict:
     )
 
 
-def fetch_result(server: str, install_id: str, secret: str) -> dict:
+def fetch_result(server: str, install_id: str, secret: str, code: str) -> dict:
     request = urllib.request.Request(
         f"{server}/api/pairing/result?installId={install_id}",
-        headers={"x-worker-secret": secret},
+        headers={"x-worker-secret": secret, "x-pairing-code": code},
     )
     with urllib.request.urlopen(request, timeout=10) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
+
+def is_linked(server, install_id, device_id, credential):
+    from urllib.parse import urlencode
+
+    query = urlencode({"deviceId": device_id, "installId": install_id})
+    request = urllib.request.Request(
+        f"{server}/api/pairing/status?{query}", headers={"x-worker-secret": credential}
+    )
+    with urllib.request.urlopen(request, timeout=10) as resp:
+        active = json.load(resp)["active"]
+        if not isinstance(active, bool):
+            raise ValueError("invalid device status")
+        return active

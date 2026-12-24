@@ -8,4 +8,6 @@ worker/.venv/bin/pyinstaller --noconfirm --windowed --onedir --name ClickerFree 
   --paths worker/src --hidden-import keyring.backends.macOS --hidden-import Quartz \
   --distpath "$d/mac" --specpath "$d" --workpath "$d/build" worker/macos_app.py
 codesign --verify --deep --strict "$d/mac/ClickerFree.app"
-ditto -c -k --keepParent "$d/mac/ClickerFree.app" "$d/ClickerFree-macOS-arm64.zip"
+"${DMGBUILD:-ops/dist/dmg-tools/bin/dmgbuild}" -s worker/dmg-settings.py \
+  -D app="$d/mac/ClickerFree.app" ClickerFree "$d/ClickerFree-macOS-arm64.dmg"
+hdiutil verify "$d/ClickerFree-macOS-arm64.dmg"

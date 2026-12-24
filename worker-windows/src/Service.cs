@@ -24,7 +24,7 @@ public sealed record PairingResult(
 
 public static class Service
 {
-    public const string AppVersion = "0.1.2";
+    public const string AppVersion = "0.1.5";
     // Должна совпадать с PROTOCOL_VERSION в packages/contracts.
     public const int ProtocolVersion = 1;
 
@@ -61,11 +61,24 @@ public static class Service
             ?? throw new InvalidOperationException("empty pairing response");
     }
 
+    public static async Task<bool> IsLinked(
+        HttpClient http, WorkerConfig cfg, string deviceId, string credential)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            $"{cfg.Server}/api/pairing/status?deviceId={deviceId}&installId={cfg.InstallId}");
+        request.Headers.Add("x-worker-secret", credential);
+        using var response = await http.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        var state = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
+        return state.GetProperty("active").GetBoolean();
+    }
+
     public static async Task<PairingResult> FetchResult(
-        HttpClient http, string server, string installId, string secret)
+        HttpClient http, string server, string installId, string secret, string code)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{server}/api/pairing/result?installId={installId}");
         request.Headers.Add("x-worker-secret", secret);
+        request.Headers.Add("x-pairing-code", code);
         var response = await http.SendAsync(request);
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<PairingResult>()

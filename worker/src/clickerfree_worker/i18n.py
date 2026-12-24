@@ -4,7 +4,8 @@ import locale
 
 MESSAGES = {
     "ru": {
-        "enable_access": "Чтобы листать слайды, включите ClickerFree в разделе «Конфиденциальность и безопасность → Универсальный доступ». Если приложения нет в списке, добавьте его кнопкой «+».",
+        "settings": "Открыть «Универсальный доступ»",
+        "enable_access": "Чтобы листать слайды, включите ClickerFree. Путь: «Системные настройки → Конфиденциальность и безопасность → Универсальный доступ». Если приложения нет в списке, добавьте его кнопкой «+».",
         "edit": "Правка",
         "copy": "Скопировать",
         "select_all": "Выбрать всё",
@@ -13,6 +14,10 @@ MESSAGES = {
         "accessibility": "Чтобы переключать слайды, разрешите воркеру управление в настройках macOS → Конфиденциальность и безопасность → Универсальный доступ.",
         "already_running": "Воркер уже запущен. Второй экземпляр завершён.",
         "starting": "Запуск воркера ClickerFree {version}…",
+        "same_code": "Мой код [{code}], он не изменился.",
+        "linked_code": "Мой код [{code}]. Компьютер уже привязан.",
+        "new_code": "Новый код привязки: {code}. Введите его в личном кабинете.",
+        "check_failed": "Не удалось проверить привязку. Проверьте соединение и перезапустите ClickerFree.",
         "pairing_code": "Код привязки: {code}",
         "pairing_confirmed": "Компьютер привязан.",
         "pairing_expired": "Код привязки истёк. Запустите воркер заново.",
@@ -26,6 +31,7 @@ MESSAGES = {
         "goodbye": "Воркер остановлен.",
     },
     "en": {
+        "settings": "Open Accessibility Settings",
         "enable_access": "To switch slides, enable ClickerFree in System Settings → Privacy & Security → Accessibility. If the app is missing, use the + button to add it.",
         "edit": "Edit",
         "copy": "Copy",
@@ -35,6 +41,10 @@ MESSAGES = {
         "accessibility": "To switch slides, allow the worker in macOS Settings → Privacy & Security → Accessibility.",
         "already_running": "The worker is already running. The second instance exited.",
         "starting": "Starting ClickerFree worker {version}…",
+        "same_code": "My code [{code}] has not changed.",
+        "linked_code": "My code [{code}]. This computer is already linked.",
+        "new_code": "New pairing code: {code}. Enter it in the dashboard.",
+        "check_failed": "Unable to check pairing. Check the connection and restart ClickerFree.",
         "pairing_code": "Pairing code: {code}",
         "pairing_confirmed": "Computer linked.",
         "pairing_expired": "The pairing code expired. Restart the worker.",

@@ -64,3 +64,11 @@ def get_device_credentials() -> tuple[str | None, str | None]:
 def store_device_credentials(device_id: str, credential: str) -> None:
     _set("device-id", device_id)
     _set("device-credential", credential)
+
+
+def saved_code() -> str | None:
+    return _get("pairing-code")
+
+
+def save_code(code: str) -> None:
+    _set("pairing-code", code)

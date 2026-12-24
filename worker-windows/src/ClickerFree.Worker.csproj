@@ -8,7 +8,7 @@
     <AssemblyName>clickerfree-worker</AssemblyName>
     <RootNamespace>ClickerFree.Worker</RootNamespace>
     <ApplicationIcon>ClickerFree.ico</ApplicationIcon>
-    <Version>0.1.2</Version>
+    <Version>0.1.5</Version>
   </PropertyGroup>
 
   <ItemGroup>

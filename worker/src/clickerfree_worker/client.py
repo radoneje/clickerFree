@@ -56,6 +56,7 @@ def build_client(
     credential: str,
     lang: str,
     log: Callable[[str], None] = print,
+    label: str = "",
 ) -> tuple[socketio.Client, dict]:
     sio = socketio.Client(
         reconnection=True,
@@ -75,7 +76,7 @@ def build_client(
 
     @sio.on("connect", namespace="/worker")
     def on_connect() -> None:
-        log(t(lang, "connected"))
+        log((t(lang, "connected") + "\n" + label).strip())
 
     @sio.on("disconnect", namespace="/worker")
     def on_disconnect() -> None:

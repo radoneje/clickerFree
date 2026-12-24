@@ -25,6 +25,7 @@ def show_status(message):
     size = 23 if len(message) < 32 else 15
     status.setFont_(ui.NSFont.systemFontOfSize_weight_(size, ui.NSFontWeightMedium))
     status.setStringValue_(message)
+    settings.setHidden_(message not in (t(lang, "enable_access"), t(lang, "accessibility")))
 
 
 def run_worker():
@@ -73,6 +74,9 @@ def start_when_authorized(lang, first_check=True):
 
 
 class Delegate(ui.NSObject):
+    def openSettings_(self, sender):
+        open_accessibility_settings()
+
     def applicationShouldTerminateAfterLastWindowClosed_(self, app):
         return True
 
@@ -89,23 +93,27 @@ if __name__ == "__main__":
     delegate = Delegate.alloc().init()
     app.setDelegate_(delegate)
     window = ui.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
-        ((0, 0), (430, 218)),
+        ((0, 0), (430, 278)),
         ui.NSWindowStyleMaskTitled | ui.NSWindowStyleMaskClosable | ui.NSWindowStyleMaskMiniaturizable,
         ui.NSBackingStoreBuffered, False,
     )
     window.setTitle_("ClickerFree")
     window.setReleasedWhenClosed_(False)
     window.setBackgroundColor_(ui.NSColor.colorWithSRGBRed_green_blue_alpha_(0.91, 0.98, 0.99, 1))
-    icon = ui.NSImageView.alloc().initWithFrame_(((179, 122), (72, 72)))
+    icon = ui.NSImageView.alloc().initWithFrame_(((179, 188), (72, 72)))
     icon.setImage_(app.applicationIconImage())
     icon.setImageScaling_(ui.NSImageScaleProportionallyUpOrDown)
     window.contentView().addSubview_(icon)
     status = ui.NSTextField.wrappingLabelWithString_("")
-    status.setFrame_(((20, 8), (390, 91)))
+    status.setFrame_(((20, 56), (390, 122)))
     status.setAlignment_(ui.NSTextAlignmentCenter)
     status.setSelectable_(True)
     status.setTextColor_(ui.NSColor.colorWithSRGBRed_green_blue_alpha_(0.14, 0.25, 0.29, 1))
     window.contentView().addSubview_(status)
     lang = detect_lang(configured=load_config().lang)
+    settings = ui.NSButton.buttonWithTitle_target_action_(t(lang, "settings"), delegate, "openSettings:")
+    settings.setFrame_(((40, 12), (350, 36)))
+    settings.setHidden_(True)
+    window.contentView().addSubview_(settings)
     app.setMainMenu_(build_menu(lang))
     AppHelper.runEventLoop()

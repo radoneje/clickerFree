@@ -94,49 +94,20 @@ catch
     // Аналитика не должна мешать запуску воркера.
 }
 
-var (deviceId, credential) = Secrets.GetDeviceCredentials();
-if (deviceId is null || credential is null)
+string deviceId, credential, label;
+try
 {
-    PairingCodeResponse codeInfo;
-    try
-    {
-        codeInfo = await Service.RequestCode(http, cfg.Server, cfg, secret);
-    }
-    catch (Exception err)
-    {
-        Console.WriteLine(Messages.T(lang, "credential_unavailable", new Dictionary<string, string> { ["error"] = err.Message }));
-        return 1;
-    }
-    Console.WriteLine(Messages.T(lang, "pairing_code", new Dictionary<string, string>
-    {
-        ["code"] = codeInfo.Code,
-    }));
-    var deadline = DateTime.UtcNow.AddSeconds(300);
-    while (DateTime.UtcNow < deadline)
-    {
-        var result = await Service.FetchResult(http, cfg.Server, cfg.InstallId, secret);
-        if (result.Status == "confirmed" && result.DeviceId is not null && result.Credential is not null)
-        {
-            deviceId = result.DeviceId;
-            credential = result.Credential;
-            Secrets.StoreDeviceCredentials(deviceId, credential);
-            Console.WriteLine(Messages.T(lang, "pairing_confirmed"));
-            break;
-        }
-        if (result.Status == "expired")
-        {
-            Console.WriteLine(Messages.T(lang, "pairing_expired"));
-            return 1;
-        }
-        await Task.Delay(2000);
-    }
-    if (deviceId is null || credential is null)
-    {
-        Console.WriteLine(Messages.T(lang, "pairing_expired"));
-        return 1;
-    }
+    var linked = await Pairing.ResumeOrPair(http, cfg, secret, lang, Console.WriteLine);
+    if (linked is null) return 1;
+    (deviceId, credential, label) = linked.Value;
+}
+catch (Exception)
+{
+    Console.WriteLine(Messages.T(lang, "check_failed"));
+    return 1;
 }
 
+Console.WriteLine(label);
 var client = new WorkerClient(cfg.ApiServer ?? cfg.Server, deviceId, credential, lang, Console.WriteLine);
 using var cts = new CancellationTokenSource();
 Console.CancelKeyPress += (_, e) =>
