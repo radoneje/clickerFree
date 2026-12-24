@@ -58,3 +58,18 @@ def test_missing_accessibility_permission_rejects_command():
 
     emitted = run_handler(blocked, [command()])
     assert emitted[0][1]["status"] == "rejected"
+    assert emitted[0][1]["errorCode"] == "mac_accessibility_required"
+
+
+def test_permission_restored_does_not_replay_failed_command(capsys):
+    pressed = []
+
+    def press(action):
+        if action == "previous":
+            raise PermissionError()
+        pressed.append(action)
+
+    emitted = run_handler(press, [command("a", "previous"), command("b")])
+    assert pressed == ["next"]
+    assert emitted[1][1]["status"] == "executed"
+    assert "Подключено к серверу." in capsys.readouterr().out

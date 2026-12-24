@@ -18,7 +18,10 @@ def make_command_handler(
     lang: str,
     press_fn: Callable[[str], None] = press,
 ) -> Callable[[dict], None]:
+    permission_missing = False
+
     def handle(data: dict) -> None:
+        nonlocal permission_missing
         command_id = data.get("commandId", "")
         action = data.get("action", "")
         expires_at = int(data.get("expiresAt", 0))
@@ -32,10 +35,16 @@ def make_command_handler(
         try:
             press_fn(action)
         except (ValueError, RuntimeError, PermissionError) as error:
+            code = "internal_error"
             if isinstance(error, PermissionError):
+                code = "mac_accessibility_required"
+                permission_missing = True
                 print(t(lang, "accessibility"))
-            emit("control:ack", {"commandId": command_id, "status": "rejected", "errorCode": "internal_error"})
+            emit("control:ack", {"commandId": command_id, "status": "rejected", "errorCode": code})
             return
+        if permission_missing:
+            permission_missing = False
+            print(t(lang, "connected"))
         # Подтверждение означает выполнение системного вызова, не смену слайда.
         emit("control:ack", {"commandId": command_id, "status": "executed"})
 
@@ -72,8 +81,9 @@ def build_client(
     def on_disconnect() -> None:
         log(t(lang, "disconnected"))
 
-    @sio.on("control:command", namespace="/worker")
-    def on_command(data: dict) -> None:
-        make_command_handler(gate, lambda event, payload: sio.emit(event, payload, namespace="/worker"), lang)(data)
+    handler = make_command_handler(
+        gate, lambda event, payload: sio.emit(event, payload, namespace="/worker"), lang
+    )
+    sio.on("control:command", handler, namespace="/worker")
 
     return sio, auth

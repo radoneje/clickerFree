@@ -4,6 +4,9 @@ import locale
 
 MESSAGES = {
     "ru": {
+        "edit": "Правка",
+        "copy": "Скопировать",
+        "select_all": "Выбрать всё",
         "quit": "Завершить ClickerFree",
         "connection_failed": "Нет связи с сервером. Проверьте подключение и запустите программу снова.",
         "accessibility": "Чтобы переключать слайды, разрешите воркеру управление в настройках macOS → Конфиденциальность и безопасность → Универсальный доступ.",
@@ -22,6 +25,9 @@ MESSAGES = {
         "goodbye": "Воркер остановлен.",
     },
     "en": {
+        "edit": "Edit",
+        "copy": "Copy",
+        "select_all": "Select All",
         "quit": "Quit ClickerFree",
         "connection_failed": "Cannot reach the server. Check your connection and restart the app.",
         "accessibility": "To switch slides, allow the worker in macOS Settings → Privacy & Security → Accessibility.",

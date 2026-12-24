@@ -3,6 +3,7 @@ import threading
 from contextlib import redirect_stdout
 
 import AppKit as ui
+import Quartz
 from PyObjCTools import AppHelper
 
 from clickerfree_worker.__main__ import main
@@ -35,6 +36,21 @@ def run_worker():
             print(t(lang, "connection_failed"))
 
 
+def build_menu(lang):
+    menu = ui.NSMenu.alloc().init()
+    app_item = menu.addItemWithTitle_action_keyEquivalent_("ClickerFree", None, "")
+    commands = ui.NSMenu.alloc().init()
+    commands.addItemWithTitle_action_keyEquivalent_(t(lang, "quit"), "terminate:", "q")
+    app_item.setSubmenu_(commands)
+    # Cocoa routes these actions to the active field editor, including read-only selections.
+    edit_item = menu.addItemWithTitle_action_keyEquivalent_(t(lang, "edit"), None, "")
+    edit = ui.NSMenu.alloc().initWithTitle_(t(lang, "edit"))
+    edit.addItemWithTitle_action_keyEquivalent_(t(lang, "copy"), "copy:", "c")
+    edit.addItemWithTitle_action_keyEquivalent_(t(lang, "select_all"), "selectAll:", "a")
+    edit_item.setSubmenu_(edit)
+    return menu
+
+
 class Delegate(ui.NSObject):
     def applicationShouldTerminateAfterLastWindowClosed_(self, app):
         return True
@@ -43,6 +59,8 @@ class Delegate(ui.NSObject):
         window.center()
         window.makeKeyAndOrderFront_(None)
         app.activateIgnoringOtherApps_(True)
+        if not Quartz.CGPreflightPostEventAccess():
+            Quartz.CGRequestPostEventAccess()
         threading.Thread(target=run_worker, daemon=True).start()
 
 
@@ -69,10 +87,5 @@ if __name__ == "__main__":
     status.setSelectable_(True)
     status.setTextColor_(ui.NSColor.colorWithSRGBRed_green_blue_alpha_(0.14, 0.25, 0.29, 1))
     window.contentView().addSubview_(status)
-    menu = ui.NSMenu.alloc().init()
-    app_item = menu.addItemWithTitle_action_keyEquivalent_("ClickerFree", None, "")
-    commands = ui.NSMenu.alloc().init()
-    commands.addItemWithTitle_action_keyEquivalent_(t(detect_lang(), "quit"), "terminate:", "q")
-    app_item.setSubmenu_(commands)
-    app.setMainMenu_(menu)
+    app.setMainMenu_(build_menu(detect_lang(configured=load_config().lang)))
     AppHelper.runEventLoop()
