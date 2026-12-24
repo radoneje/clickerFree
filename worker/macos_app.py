@@ -21,7 +21,10 @@ class StatusOutput:
         pass
 
 
-def show_status(message):
+def show_status(message, code=None):
+    copy_button.cell().setRepresentedObject_(code)
+    copy_button.setHidden_(code is None)
+    copy_button.setTitle_(t(lang, "copy_code"))
     size = 23 if len(message) < 32 else 15
     status.setFont_(ui.NSFont.systemFontOfSize_weight_(size, ui.NSFontWeightMedium))
     status.setStringValue_(message)
@@ -32,7 +35,7 @@ def run_worker():
     lang = detect_lang(configured=load_config().lang)
     with redirect_stdout(StatusOutput()):
         try:
-            main()
+            main(on_code=lambda message, code: AppHelper.callAfter(show_status, message, code))
         except Exception:
             print(t(lang, "connection_failed"))
 
@@ -74,6 +77,15 @@ def start_when_authorized(lang, first_check=True):
 
 
 class Delegate(ui.NSObject):
+    def copyCode_(self, sender):
+        code = sender.cell().representedObject()
+        if not code:
+            return
+        pasteboard = ui.NSPasteboard.generalPasteboard()
+        pasteboard.clearContents()
+        copied = pasteboard.setString_forType_(code, ui.NSPasteboardTypeString)
+        sender.setTitle_(t(lang, "copied" if copied else "copy_failed"))
+
     def openSettings_(self, sender):
         open_accessibility_settings()
 
@@ -115,5 +127,9 @@ if __name__ == "__main__":
     settings.setFrame_(((40, 12), (350, 36)))
     settings.setHidden_(True)
     window.contentView().addSubview_(settings)
+    copy_button = ui.NSButton.buttonWithTitle_target_action_(t(lang, "copy_code"), delegate, "copyCode:")
+    copy_button.setFrame_(((70, 20), (290, 38)))
+    copy_button.setHidden_(True)
+    window.contentView().addSubview_(copy_button)
     app.setMainMenu_(build_menu(lang))
     AppHelper.runEventLoop()

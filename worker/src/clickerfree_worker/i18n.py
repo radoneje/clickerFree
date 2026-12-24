@@ -4,6 +4,9 @@ import locale
 
 MESSAGES = {
     "ru": {
+        "copy_code": "Скопировать код",
+        "copied": "Код скопирован",
+        "copy_failed": "Не удалось скопировать. Повторить",
         "settings": "Открыть «Универсальный доступ»",
         "enable_access": "Чтобы листать слайды, включите ClickerFree. Путь: «Системные настройки → Конфиденциальность и безопасность → Универсальный доступ». Если приложения нет в списке, добавьте его кнопкой «+».",
         "edit": "Правка",
@@ -31,6 +34,9 @@ MESSAGES = {
         "goodbye": "Воркер остановлен.",
     },
     "en": {
+        "copy_code": "Copy code",
+        "copied": "Code copied",
+        "copy_failed": "Copy failed. Try again",
         "settings": "Open Accessibility Settings",
         "enable_access": "To switch slides, enable ClickerFree in System Settings → Privacy & Security → Accessibility. If the app is missing, use the + button to add it.",
         "edit": "Edit",

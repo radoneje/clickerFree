@@ -73,3 +73,36 @@ def test_startup_accessibility_gate(monkeypatch, granted):
         app.open_accessibility_settings.assert_called_once()
         quartz.CGRequestPostEventAccess.assert_called_once()
     app.threading.Thread.return_value.start.assert_called_once()
+
+
+def test_copy_button_only_copies_active_code(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    import macos_app as app
+
+    ui.NSApplication.sharedApplication()
+    delegate = app.Delegate.alloc().init()
+    button = ui.NSButton.buttonWithTitle_target_action_("", delegate, "copyCode:")
+    board = ui.NSPasteboard.pasteboardWithUniqueName()
+    monkeypatch.setattr(app, "lang", "ru", raising=False)
+    monkeypatch.setattr(app, "copy_button", button, raising=False)
+    monkeypatch.setattr(app, "status", Mock(), raising=False)
+    monkeypatch.setattr(app, "settings", Mock(), raising=False)
+    monkeypatch.setattr(app, "ui", SimpleNamespace(
+        NSPasteboard=SimpleNamespace(generalPasteboard=lambda: board),
+        NSPasteboardTypeString=ui.NSPasteboardTypeString,
+        NSFont=ui.NSFont, NSFontWeightMedium=ui.NSFontWeightMedium,
+    ))
+    try:
+        app.show_status("Код привязки: ABCD2345", "ABCD2345")
+        assert not button.isHidden()
+        button.performClick_(None)
+        assert board.stringForType_(ui.NSPasteboardTypeString) == "ABCD2345"
+        assert button.title() == "Код скопирован"
+        app.show_status("Подключено к серверу.")
+        assert button.isHidden()
+        assert button.cell().representedObject() is None
+    finally:
+        board.releaseGlobally()

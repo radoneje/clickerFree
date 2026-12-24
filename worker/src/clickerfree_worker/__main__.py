@@ -44,7 +44,7 @@ def report_first_run(cfg) -> None:
         pass
 
 
-def resume_or_pair(cfg, secret, lang):
+def resume_or_pair(cfg, secret, lang, on_code=None):
     device_id, credential = get_device_credentials()
     code = saved_code()
     if device_id and credential and is_linked(cfg.server, cfg.install_id, device_id, credential):
@@ -60,7 +60,11 @@ def resume_or_pair(cfg, secret, lang):
     else:
         key = "same_code"
     if not result or result["status"] == "pending":
-        print(t(lang, key, code=code), flush=True)
+        message = t(lang, key, code=code)
+        if on_code:
+            on_code(message, code)
+        else:
+            print(message, flush=True)
     deadline = time.monotonic() + 300
     while time.monotonic() < deadline:
         result = result or fetch_result(cfg.server, cfg.install_id, secret, code)
@@ -75,7 +79,7 @@ def resume_or_pair(cfg, secret, lang):
     return None
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, on_code=None) -> int:
     parser = argparse.ArgumentParser(prog="clickerfree-worker")
     parser.add_argument("--server", help="адрес сервиса / service URL")
     parser.add_argument("--api-url", help="прямой адрес API для Socket.IO / direct API URL for Socket.IO")
@@ -133,13 +137,14 @@ def main(argv: list[str] | None = None) -> int:
         report_first_run(cfg)
 
         try:
-            linked = resume_or_pair(cfg, secret, lang)
+            linked = resume_or_pair(cfg, secret, lang, on_code)
         except (OSError, ValueError, KeyError):
             print(t(lang, "check_failed"))
             return 1
         if not linked:
             return 1
         device_id, credential, label = linked
+        print(label, flush=True)
         sio, auth = build_client(device_id, credential, lang, label=label)
         sio.connect(
             cfg.api_server or cfg.server,
