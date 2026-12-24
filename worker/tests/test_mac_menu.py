@@ -42,3 +42,34 @@ def test_edit_shortcuts(lang, monkeypatch):
     command("a")
     command("c")
     assert view.copied == "12345678"
+
+
+@pytest.mark.parametrize("granted", [True, False])
+def test_startup_accessibility_gate(monkeypatch, granted):
+    from unittest.mock import Mock
+
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]))
+    import macos_app as app
+
+    quartz = Mock()
+    quartz.CGPreflightPostEventAccess.side_effect = [granted, False, True]
+    quartz.CGRequestPostEventAccess.return_value = False
+    monkeypatch.setattr(app, "Quartz", quartz)
+    for key in ("threading", "show_status", "open_accessibility_settings", "AppHelper"):
+        monkeypatch.setattr(app, key, Mock())
+
+    app.start_when_authorized("ru")
+    if granted:
+        app.open_accessibility_settings.assert_not_called()
+        quartz.CGRequestPostEventAccess.assert_not_called()
+        app.AppHelper.callLater.assert_not_called()
+    else:
+        for _ in range(2):
+            app.threading.Thread.assert_not_called()
+            delay, callback, *args = app.AppHelper.callLater.call_args.args
+            assert delay == 1
+            callback(*args)
+        app.show_status.assert_called_once()
+        app.open_accessibility_settings.assert_called_once()
+        quartz.CGRequestPostEventAccess.assert_called_once()
+    app.threading.Thread.return_value.start.assert_called_once()

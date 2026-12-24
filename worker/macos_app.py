@@ -51,6 +51,27 @@ def build_menu(lang):
     return menu
 
 
+def open_accessibility_settings():
+    url = ui.NSURL.URLWithString_(
+        "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+    )
+    ui.NSWorkspace.sharedWorkspace().openURL_(url)
+
+
+def start_when_authorized(lang, first_check=True):
+    if Quartz.CGPreflightPostEventAccess():
+        threading.Thread(target=run_worker, daemon=True).start()
+        return
+
+    if first_check:
+        show_status(t(lang, "enable_access"))
+        # Register the app with macOS before opening the permission pane.
+        if not Quartz.CGRequestPostEventAccess():
+            open_accessibility_settings()
+    # Keep Cocoa responsive and don't start the pairing timeout while waiting.
+    AppHelper.callLater(1.0, start_when_authorized, lang, False)
+
+
 class Delegate(ui.NSObject):
     def applicationShouldTerminateAfterLastWindowClosed_(self, app):
         return True
@@ -59,9 +80,7 @@ class Delegate(ui.NSObject):
         window.center()
         window.makeKeyAndOrderFront_(None)
         app.activateIgnoringOtherApps_(True)
-        if not Quartz.CGPreflightPostEventAccess():
-            Quartz.CGRequestPostEventAccess()
-        threading.Thread(target=run_worker, daemon=True).start()
+        AppHelper.callAfter(start_when_authorized, lang)
 
 
 if __name__ == "__main__":
@@ -87,5 +106,6 @@ if __name__ == "__main__":
     status.setSelectable_(True)
     status.setTextColor_(ui.NSColor.colorWithSRGBRed_green_blue_alpha_(0.14, 0.25, 0.29, 1))
     window.contentView().addSubview_(status)
-    app.setMainMenu_(build_menu(detect_lang(configured=load_config().lang)))
+    lang = detect_lang(configured=load_config().lang)
+    app.setMainMenu_(build_menu(lang))
     AppHelper.runEventLoop()
